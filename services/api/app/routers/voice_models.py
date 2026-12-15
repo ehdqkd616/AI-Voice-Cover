@@ -31,6 +31,7 @@ def _to_response(vm: VoiceModel) -> VoiceModelResponse:
         sample_rate=vm.sample_rate,
         has_f0=vm.has_f0,
         pairing_confidence=vm.pairing_confidence,
+        admin_only=vm.admin_only,
     )
 
 
@@ -48,6 +49,7 @@ def _to_admin_response(vm: VoiceModel) -> VoiceModelAdminResponse:
         speaker_id=vm.speaker_id,
         pairing_confidence=vm.pairing_confidence,
         is_active=vm.is_active,
+        admin_only=vm.admin_only,
         created_at=vm.created_at,
     )
 
@@ -59,12 +61,15 @@ def _get_voice_model_or_404(db, voice_model_id: str) -> VoiceModel:
     return vm
 
 
-@router.get("", response_model=list[VoiceModelResponse], dependencies=[Depends(require_user)])
-def list_voice_models() -> list[VoiceModelResponse]:
+@router.get("", response_model=list[VoiceModelResponse])
+def list_voice_models(current_user: User = Depends(require_user)) -> list[VoiceModelResponse]:
     db = SessionLocal()
     try:
+        query = select(VoiceModel).where(VoiceModel.is_active.is_(True))
+        if not current_user.is_admin:  # 관리자 전용 모델은 회원 목록에 아예 없다
+            query = query.where(VoiceModel.admin_only.is_(False))
         rows = (
-            db.execute(select(VoiceModel).where(VoiceModel.is_active.is_(True)).order_by(VoiceModel.name))
+            db.execute(query.order_by(VoiceModel.name))
             .scalars()
             .all()
         )
@@ -111,6 +116,7 @@ def unmatched_indices() -> list[str]:
 async def upload_voice_model(
     name: str = Form(...),
     description: str | None = Form(default=None),
+    admin_only: bool = Form(default=False),
     weight_file: UploadFile = File(...),
     index_file: UploadFile | None = File(default=None),
     current_user: User = Depends(require_admin),
@@ -153,6 +159,7 @@ async def upload_voice_model(
         vm = VoiceModel(
             id=new_id("vm"),
             name=name,
+            admin_only=admin_only,
             weight_filename=weight_file.filename,
             index_filename=index_filename,
             version=version,

@@ -110,12 +110,15 @@ export interface VoiceModel {
   sample_rate: number;
   has_f0: boolean;
   pairing_confidence: string;
+  /** 관리자 계정에만 보이는 모델 (회원 목록에는 아예 없다) */
+  admin_only?: boolean;
 }
 
 export interface VoiceModelAdmin extends VoiceModel {
   weight_filename: string;
   index_filename: string | null;
   is_active: boolean;
+  admin_only: boolean;
 }
 
 export type F0Method = "pm" | "rmvpe" | "fcpe";

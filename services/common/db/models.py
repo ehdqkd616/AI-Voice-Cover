@@ -127,6 +127,8 @@ class VoiceModel(Base):
     # or the admin upload/re-pair endpoints, surfaced in the admin UI as a review hint.
     pairing_confidence: Mapped[str] = mapped_column(Text, default="manual")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # 관리자 계정에만 목록에 보이고 커버에 쓸 수 있다 (본인 목소리처럼 다른 회원이 쓰면 안 되는 모델)
+    admin_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )

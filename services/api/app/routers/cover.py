@@ -47,7 +47,8 @@ def create_cover(body: CoverRequest, current_user: User = Depends(require_user))
     db: Session = SessionLocal()
     try:
         voice_model = db.get(VoiceModel, body.voice_model_id)
-        if not voice_model or not voice_model.is_active:
+        # 관리자 전용 모델은 회원에게 '없는 모델'과 같게 (존재 자체를 알리지 않는다)
+        if not voice_model or not voice_model.is_active or (voice_model.admin_only and not current_user.is_admin):
             raise ApiError(
                 "NOT_FOUND", "음성 모델을 찾을 수 없습니다.", {"voice_model_id": body.voice_model_id}
             )

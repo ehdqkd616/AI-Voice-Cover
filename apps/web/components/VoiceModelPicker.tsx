@@ -42,7 +42,10 @@ export default function VoiceModelPicker({ selected, onSelect }: Props) {
             selected === m.id ? "border-accent bg-accent/10" : "border-white/10 bg-panel hover:border-white/30"
           }`}
         >
-          <p className="text-sm font-medium truncate">{m.name}</p>
+          <p className="text-sm font-medium truncate">
+            {m.name}
+            {m.admin_only && <span className="ml-1.5 text-[11px] font-normal text-violet-300">관리자 전용</span>}
+          </p>
           {m.description && <p className="text-xs text-white/50 line-clamp-2">{m.description}</p>}
           {/* "manual"/"auto_high" both have a correctly-paired index — no badge needed.
               "auto_low" has an index too, just an uncertain auto-match; "unpaired" truly

@@ -121,7 +121,7 @@ export const api = {
 
   adminUpdateVoiceModel: (
     id: string,
-    body: { name?: string; description?: string; index_filename?: string; is_active?: boolean }
+    body: { name?: string; description?: string; index_filename?: string; is_active?: boolean; admin_only?: boolean }
   ) =>
     request<VoiceModelAdmin>(`/api/v1/admin/voice-models/${id}`, {
       method: "PATCH",

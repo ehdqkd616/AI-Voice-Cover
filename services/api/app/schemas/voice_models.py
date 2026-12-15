@@ -14,6 +14,7 @@ class VoiceModelResponse(BaseModel):
     sample_rate: int
     has_f0: bool
     pairing_confidence: str
+    admin_only: bool = False  # 관리자에게만 true가 보인다 (회원 목록에는 그런 모델이 아예 없다)
 
 
 class VoiceModelAdminResponse(BaseModel):
@@ -29,6 +30,7 @@ class VoiceModelAdminResponse(BaseModel):
     speaker_id: int
     pairing_confidence: str
     is_active: bool
+    admin_only: bool
     created_at: datetime
 
 
@@ -37,3 +39,4 @@ class VoiceModelUpdateRequest(BaseModel):
     description: str | None = None
     index_filename: str | None = None
     is_active: bool | None = None
+    admin_only: bool | None = None

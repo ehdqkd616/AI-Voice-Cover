@@ -55,6 +55,18 @@ export default function AdminModelsPage() {
     }
   }
 
+  async function handleToggleAdminOnly(m: VoiceModelAdmin) {
+    setBusyId(m.id);
+    try {
+      await api.adminUpdateVoiceModel(m.id, { admin_only: !m.admin_only });
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? translateError(e.code, e.message) : "변경에 실패했습니다.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleDelete(m: VoiceModelAdmin) {
     const ok = window.confirm(`"${m.name}" 모델을 삭제할까요? 되돌릴 수 없습니다.`);
     if (!ok) return;
@@ -204,6 +216,11 @@ export default function AdminModelsPage() {
                       비활성
                     </span>
                   )}
+                  {m.admin_only && (
+                    <span className="rounded-md bg-violet-400/10 text-violet-300 text-[11px] px-2 py-0.5 whitespace-nowrap">
+                      관리자 전용
+                    </span>
+                  )}
                 </p>
                 <p className="text-xs text-white/50 truncate">
                   가중치: {m.weight_filename} · 인덱스: {m.index_filename ?? "미매칭"}
@@ -217,6 +234,14 @@ export default function AdminModelsPage() {
                   className="rounded-md border border-white/10 hover:border-white/30 px-3 py-1.5 text-xs whitespace-nowrap disabled:opacity-40"
                 >
                   {busyId === m.id ? "…" : m.is_active ? "비활성화" : "활성화"}
+                </button>
+                <button
+                  onClick={() => handleToggleAdminOnly(m)}
+                  disabled={busyId === m.id}
+                  title="관리자 전용이면 회원 목록에 보이지 않고 회원은 커버에 쓸 수 없습니다"
+                  className="rounded-md border border-white/10 hover:border-white/30 px-3 py-1.5 text-xs whitespace-nowrap disabled:opacity-40"
+                >
+                  {busyId === m.id ? "…" : m.admin_only ? "회원에게 공개" : "관리자 전용으로"}
                 </button>
                 <button
                   onClick={() => handleDelete(m)}
